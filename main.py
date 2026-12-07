@@ -11,10 +11,8 @@ for i in range(32):
    u[i][d]=r2*4+(f2//2 if r2%2==0 else (f2-1)//2)
    r3=r+2*a;f3=f+2*b
    if 0<=r3<8 and 0<=f3<8 and (r3+f3)%2==0:v[i][d]=(r3*4+(f3//2 if r3%2==0 else (f3-1)//2),u[i][d])
-def w(i):
- r=i//4;return n[(i%4)*2+r%2]+str(r+1)
-def y(s):
- f=ord(s[0])-97;r=int(s[1])-1;return r*4+(f//2 if r%2==0 else (f-1)//2)
+def w(i):r=i//4;return n[(i%4)*2+r%2]+str(r+1)
+def y(s):f=ord(s[0])-97;r=int(s[1])-1;return r*4+(f//2 if r%2==0 else (f-1)//2)
 def B(p):return (0,1)if p==1 else (2,3)if p==3 else (0,1,2,3)
 def C(b,s,p,ph,M,ds,sd):
  x=0
@@ -62,7 +60,7 @@ def L(b,sd):
   elif p==4:s-=260+I[i]
  return (s+8)*(1 if sd==0 else -1)
 class M(Exception):pass
-O=[0];P=12000;V={};Y=10**9;W=[[0,0]for _ in range(80)]
+O=[0];P=12000;V={};Y=1e9;K=[0]*1024
 def Z(b,sd,dp,al,be,pl):
  O[0]+=1
  if O[0]>P:raise M
@@ -80,9 +78,11 @@ def Z(b,sd,dp,al,be,pl):
  if dp<=0 and not cp:return L(b,sd)
  def ok(m):
   if m==tt:return (0,0,0,0)
-  pr=1 if (sd==0 and m[-1]//4==7) or (sd==1 and m[-1]//4==0) else 0
-  kl=2 if pl<80 and W[pl][0]==m else (1 if pl<80 and W[pl][1]==m else 0)
-  return (1 if len(m)>1 else 2,-len(m),-pr,-kl)
+  if len(m)>1:
+   a,z=m[0],m[1];ra=a//4;rb=z//4;rm=(ra+rb)//2
+   fm=((a%4)*2+ra%2+(z%4)*2+rb%2)//2
+   return (1,-len(m)*8-b[rm*4+(fm//2 if rm%2==0 else (fm-1)//2)],0,0)
+  return (2,-((sd==0 and m[-1]//4==7) or (sd==1 and m[-1]//4==0)),0,-K[m[0]*32+m[-1]])
  mv.sort(key=ok)
  oa=al;best=mv[0]
  for i,m in enumerate(mv):
@@ -94,7 +94,7 @@ def Z(b,sd,dp,al,be,pl):
   if sc>al:
    al=sc;best=m
    if al>=be:
-    if len(m)==1 and pl<80:W[pl]=[m,W[pl][0]]
+    if len(m)==1:K[m[0]*32+m[-1]]+=1
     V[key]=(dp,al,1,best)
     return al
  V[key]=(dp,al,0 if al>oa else 2,best)
@@ -115,9 +115,8 @@ def ab(p,bo):
  q=R.Request(l+p,data=json.dumps(bo).encode(),headers={'content-type':'application/json'})
  try:
   with R.urlopen(q,timeout=9) as r:return json.load(r)
- except Exception:return {'e':1}
-def ac(s):
- return [{'b':1,'B':2,'w':3,'W':4}.get(c,0)for c in s[:32]]
+ except:return{'e':1}
+def ac(s):return [{'b':1,'B':2,'w':3,'W':4}.get(c,0)for c in s[:32]]
 def ad():
  while 1:
   g=ab('/game',{})
